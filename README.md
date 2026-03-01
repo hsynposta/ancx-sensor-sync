@@ -78,13 +78,17 @@ This two-phase architecture makes nodes invisible to RF detection and extends ba
 
 ## Citation
 
+Huseyin, A. (2026). Ambient Noise Cross-Correlation for GPS-Free Clock Offset Recovery in Offline Distributed Sensor Networks. Zenodo. https://doi.org/10.5281/zenodo.18828083
+
 ```bibtex
-@article{aydin2026ancx,
-  title   = {Ambient Noise Cross-Correlation for GPS-Free Clock Offset
-             Recovery in Offline Distributed Sensor Networks},
-  author  = {Aydin, H.},
-  year    = {2026},
-  note    = {Preprint, Zenodo}
+@misc{aydin2026ancx,
+  title     = {Ambient Noise Cross-Correlation for GPS-Free Clock Offset
+               Recovery in Offline Distributed Sensor Networks},
+  author    = {Huseyin, Aydin},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.18828083},
+  url       = {https://doi.org/10.5281/zenodo.18828083}
 }
 ```
 
