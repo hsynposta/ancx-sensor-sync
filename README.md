@@ -1,86 +1,93 @@
 # Ambient Noise Cross-Correlation for GPS-Free Clock Synchronization
 
-**GPS olmadan, internet olmadan, mesaj olmadan — sadece ortak ambient sinyal kullanarak dağıtık sensör ağlarında saat senkronizasyonu.**
+**Clock synchronization for distributed sensor networks — no GPS, no internet, no message exchange. Only a shared ambient signal.**
 
-## Özet
+## Overview
 
-GPS jamming altında veya offline çalışan sensör ağlarında, sensörlerin saatleri zamanla kayar. Bu kayma TDOA (Time Difference of Arrival) tabanlı lokalizasyonu bozar.
+In offline or GPS-denied sensor networks (underground mines, GPS-jammed military deployments, submarine arrays), local clocks drift independently. This drift corrupts TDOA-based event localization.
 
-Bu çalışmada, sensörlerin ortak bir ortam sinyalini (sismik gürültü, akustik arka plan vb.) kaydettikten **sonra** cross-korelasyon ile birbirlerine göre saat farkını kurtarıyoruz.
+We recover pairwise clock offsets by cross-correlating the common ambient background signal recorded at each node — entirely in post-processing, after data collection.
 
-## Sonuçlar
+## Results
 
-| Durum | Konum Hatası |
+| Scenario | Position Error |
 |---|---|
-| GPS Jammed (düzeltme yok) | **111.7 m** |
-| ANCX düzeltmeli | **0.2 m** |
+| GPS Jammed (no correction) | **111.7 m** |
+| ANCX corrected | **0.2 m** |
 
-Simülasyon: 5 düğüm, ±2s offset → POA **0.960** (naive: 0.798)
+Simulation: 5 nodes, ±2 s offsets → POA **0.960** (naive timestamps: 0.798)
 
-Gerçek veri: IU.ANMO × XR.SC04 (75 km araklı IRIS istasyonları), 7 offset (0–10s) → hepsi **0 ms hata**
+Real data: IU.ANMO × XR.SC04 (75 km apart, IRIS FDSN), 7 injected offsets (0–10 s) → all recovered with **0 ms error**
 
-## Dosyalar
+## Files
 
-| Dosya | Açıklama |
+| File | Description |
 |---|---|
-| `crosscorr_paper.tex` | Ana makale (LaTeX) |
-| `crosscorr_paper.pdf` | Derlenmiş PDF |
-| `crosscorr_simulation.py` | Simülasyon benchmark (5 düğüm, gürültü taraması) |
-| `download_and_test.py` | IRIS FDSN gerçek veri indirme ve test |
-| `military_demo.py` | GPS-denied lokalizasyon demo |
-| `sensor_simulation.py` | Entropy tabanlı ordering (karşılaştırma) |
+| `crosscorr_paper.tex` | Full paper (LaTeX source) |
+| `crosscorr_paper.pdf` | Compiled PDF |
+| `crosscorr_simulation.py` | Simulation benchmark (5 nodes, noise sweep) |
+| `download_and_test.py` | Real IRIS FDSN data download and validation |
+| `military_demo.py` | GPS-denied localization demo (500x error reduction) |
+| `sensor_simulation.py` | Entropy-based ordering (comparison baseline) |
 
-## Kurulum
+## Installation
 
 ```bash
 pip install numpy matplotlib
 ```
 
-Scipy veya özel kütüphane gerekmez — saf NumPy FFT kullanılır.
+No scipy or special libraries required — pure NumPy FFT throughout.
 
-## Hızlı Başlangıç
+## Quick Start
 
 ```python
-# Simülasyon çalıştır
+# Run simulation benchmark
 python crosscorr_simulation.py
 
-# Gerçek IRIS verisi ile test (internet gerekir)
+# Test with real IRIS seismic data (requires internet)
 python download_and_test.py
 
-# GPS-denied lokalizasyon demo
+# GPS-denied localization demo
 python military_demo.py
 ```
 
-## Yöntem
+## Method
 
 ```
-x_i(t) = s(t - τ_i - δ_i) + n_i(t)
+x_i(t) = s(t - tau_i - delta_i) + n_i(t)
 
-C_ij(τ) = IFFT{ conj(X_i) · X_j }
-d_ij    = argmax C_ij(τ)          # clock_j - clock_i
+C_ij(tau) = IFFT{ conj(X_i) * X_j }
+d_ij      = argmax C_ij(tau)    # recovers: clock_j - clock_i
 ```
 
-Preprocessing: mean removal → bandpass (1–8 Hz) → spectral whitening
+Preprocessing pipeline: mean removal → bandpass filter (1–8 Hz) → spectral whitening → normalization
 
-## Uygulama Alanları
+## How It Works
 
-- Yeraltı maden sensörleri (microseismic izleme)
-- GPS jamming altında askeri sensör ağları
-- Denizaltı hidrofor dizileri
-- Yapısal sağlık izleme sistemleri
+Sensors record silently during the observation period — no radio, no GPS, no communication. After the recording period ends, data are physically collected (SD cards, short-burst radio, UAV uplink). A central processor runs cross-correlation on all node pairs, recovers clock offsets, and applies TDOA localization.
 
-## Atıf
+This two-phase architecture makes nodes invisible to RF detection and extends battery life compared to always-on synchronization protocols.
+
+## Applications
+
+- Underground microseismic monitoring (mines, tunnels)
+- GPS-denied military sensor networks (jamming environments)
+- Submarine hydrophone arrays
+- Structural health monitoring (bridges, dams)
+- Polar or remote offline sensor deployments
+
+## Citation
 
 ```bibtex
 @article{aydin2026ancx,
   title   = {Ambient Noise Cross-Correlation for GPS-Free Clock Offset
              Recovery in Offline Distributed Sensor Networks},
-  author  = {Ayd{\i}n, H.},
+  author  = {Aydin, H.},
   year    = {2026},
   note    = {Preprint, Zenodo}
 }
 ```
 
-## Lisans
+## License
 
-MIT License — serbestçe kullanılabilir, değiştirilebilir, dağıtılabilir.
+MIT License — free to use, modify, and distribute.
